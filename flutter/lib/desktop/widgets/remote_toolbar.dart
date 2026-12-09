@@ -21,6 +21,7 @@ import '../../models/model.dart';
 import '../../models/platform_model.dart';
 import '../../common/shared_state.dart';
 import './popup_menu.dart';
+import './tabbar_widget.dart';
 import './kb_layout_type_chooser.dart';
 import 'package:flutter_hbb/utils/scale.dart';
 import 'package:flutter_hbb/common/widgets/custom_scale_base.dart';
@@ -3576,6 +3577,54 @@ class _DraggableShowHideState extends State<_DraggableShowHide> {
                 ),
               ),
             )),
+        // Netrix: the tab bar is hidden in fullscreen, so offer a session
+        // switcher here when this window holds more than one session.
+        Obx(() {
+          if (isFullscreen.isFalse ||
+              !Get.isRegistered<DesktopTabController>()) {
+            return const Offstage();
+          }
+          final tabController = Get.find<DesktopTabController>();
+          final tabs = tabController.state.value.tabs;
+          if (tabs.length < 2) {
+            return const Offstage();
+          }
+          final selected = tabController.state.value.selected;
+          return PopupMenuButton<int>(
+            tooltip: translate('Switch session'),
+            padding: EdgeInsets.zero,
+            onSelected: (index) => tabController.jumpTo(index),
+            itemBuilder: (context) => [
+              for (int i = 0; i < tabs.length; i++)
+                PopupMenuItem<int>(
+                  value: i,
+                  child: Row(
+                    children: [
+                      Icon(
+                        i == selected
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(DesktopTab.tablabelGetter(tabs[i].key).value),
+                    ],
+                  ),
+                ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.tab, size: iconSize),
+                  Text('${selected + 1}/${tabs.length}',
+                      style: const TextStyle(fontSize: 12)),
+                ],
+              ),
+            ),
+          );
+        }),
         if (!isMacOS && !isWebDesktop)
           Obx(() => Offstage(
                 offstage: isFullscreen.isFalse,

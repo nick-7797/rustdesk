@@ -317,6 +317,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("remote_restarting_tip", ""),
         ("Copied", ""),
         ("Exit Fullscreen", ""),
+        ("Switch session", ""),
         ("Fullscreen", ""),
         ("Mobile Actions", ""),
         ("Select Monitor", ""),
